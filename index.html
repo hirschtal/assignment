@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課題進捗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6; --card:#fff; --ink:#1b2733; --sub:#5d6b7a; --line:#d7dee6;
+  --accent:#2f5bea; --accent-ink:#fff;
+  --late:#c8372d; --soon:#a8660d; --ok:#1f7a62; --late-bg:#fbe9e7; --soon-bg:#fdf0d9; --ok-bg:#e3f3ee; --far-bg:#e8edf3;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10161d; --card:#19222c; --ink:#e7edf3; --sub:#93a1b0; --line:#2b3745; --accent:#7b9cff; --accent-ink:#10161d;
+    --late:#ff8a80; --soon:#f0b45a; --ok:#6fd1b4; --late-bg:#3a1f1d; --soon-bg:#382a12; --ok-bg:#16332b; --far-bg:#222d39;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+h1{font-size:24px;margin:0;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.danger{color:var(--late)}
+.sync{font-size:13px;color:var(--sub);margin:0 0 16px;min-height:1.6em}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar .btn.primary{flex:1}
+
+#list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.head{all:unset;box-sizing:border-box;display:flex;width:100%;cursor:pointer;align-items:stretch}
+.head:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.stub{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;background:var(--far-bg);color:var(--ink);border-right:1px dashed var(--line)}
+.stub b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.stub span{font-size:12px}
+.stub.soon{background:var(--soon-bg);color:var(--soon)}
+.stub.late{background:var(--late-bg);color:var(--late)}
+.body{flex:1;min-width:0;padding:12px 14px}
+.name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--sub);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--far-bg);margin-right:6px}
+.tag.done{background:var(--ok-bg);color:var(--ok)}
+.detail{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.detail h3{font-size:14px;margin:14px 0 4px;color:var(--sub);font-weight:500}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.chk.off{opacity:.45;cursor:not-allowed}
+.empty{text-align:center;color:var(--sub);padding:40px 12px;border:1px dashed var(--line);border-radius:14px}
+
+#form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+#form[hidden]{display:none}
+label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+label.f:first-child{margin-top:0}
+input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.date{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;margin-top:16px}
+.row .btn{flex:1}
+details{margin-top:28px;font-size:14px;color:var(--sub)}
+details input{margin:8px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:14px;max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+@media (prefers-reduced-motion:no-preference){.detail{animation:open .18s ease-out}@keyframes open{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>課題進捗</h1>
+    <button class="btn" id="login" type="button">Googleでログイン</button>
+  </header>
+  <p class="sync" id="sync" role="status"></p>
+
+  <div class="bar"><button class="btn primary" id="toggleForm" type="button">＋ 課題を追加</button></div>
+
+  <form id="form" hidden>
+    <label class="f" for="fName">課題名</label>
+    <input type="text" id="fName" required maxlength="100" autocomplete="off">
+
+    <label class="f">期限</label>
+    <div class="date">
+      <select id="fY" aria-label="年"></select>
+      <select id="fM" aria-label="月"></select>
+      <select id="fD" aria-label="日"></select>
+    </div>
+
+    <label class="f" for="fMethod">提出方法</label>
+    <select id="fMethod">
+      <option value="classroom">Google Classroomで提出</option>
+      <option value="paper">紙媒体で提出</option>
+    </select>
+
+    <div id="fmtWrap">
+      <label class="f" for="fFormat">Classroomでの提出形式</label>
+      <select id="fFormat">
+        <option value="text">テキストファイル形式</option>
+        <option value="scan">手書きの画像スキャン形式</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button class="btn" type="button" id="cancel">キャンセル</button>
+      <button class="btn primary" type="submit">追加する</button>
+    </div>
+  </form>
+
+  <ul id="list"></ul>
+
+  <details>
+    <summary>Google連携の設定</summary>
+    <p>Google CloudのOAuthクライアントIDを入力すると、課題データをDriveの <code>kadai-progress.json</code> に保存できます。</p>
+    <input type="text" id="cid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" aria-label="OAuthクライアントID">
+    <button class="btn" id="saveCid" type="button">IDを保存</button>
+  </details>
+</main>
+<div id="toast" hidden><span id="toastMsg"></span><button type="button" id="undo">元に戻す</button></div>
+
+<script>
+// ★ クライアントIDをここに直接書くこともできます（画面下の設定欄から入力しても可）
+const CLIENT_ID = '';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const FILE_NAME = 'kadai-progress.json';
+const LS = 'kadai-state-v1', LS_CID = 'kadai-client-id';
+
+let state = load();
+let open = new Set();
+let token = null, fileId = null, tc = null, pushTimer = null, undoId = null, toastTimer = null;
+const $ = id => document.getElementById(id);
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(LS)); if(s && Array.isArray(s.items)) return s; }catch(e){}
+  return {updatedAt:0, items:[]};
+}
+function save(){
+  state.updatedAt = Date.now();
+  try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+  render();
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(push, 800);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+
+/* ---------- 日付 ---------- */
+function daysLeft(due){
+  const [y,m,d] = due.split('-').map(Number);
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((new Date(y,m-1,d) - t) / 864e5);
+}
+function fmtDue(due){ const [y,m,d] = due.split('-'); return `${y}年${+m}月${+d}日`; }
+
+/* ---------- 描画 ---------- */
+function render(){
+  const items = state.items.filter(i => !i.submitted).sort((a,b) => a.due.localeCompare(b.due));
+  const ul = $('list');
+  if(!items.length){
+    ul.innerHTML = '<li class="empty">未提出の課題はありません。<br>「＋ 課題を追加」から登録できます。</li>';
+    return;
+  }
+  ul.innerHTML = items.map(i => {
+    const n = daysLeft(i.due);
+    const cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '';
+    const stub = n < 0 ? `<b>${-n}</b><span>日超過</span>` : n === 0 ? `<b>今日</b><span>まで</span>` : `<b>${n}</b><span>日後</span>`;
+    const isOpen = open.has(i.id);
+    return `<li class="card" data-id="${i.id}">
+      <button class="head" type="button" aria-expanded="${isOpen}" data-act="toggle">
+        <div class="stub ${cls}">${stub}</div>
+        <div class="body">
+          <div class="name">${esc(i.name)}</div>
+          <div class="meta"><span class="tag ${i.done?'done':''}">${i.done?'完了・未提出':'未完了'}</span>期限 ${fmtDue(i.due)}</div>
+        </div>
+      </button>
+      ${isOpen ? detail(i) : ''}
+    </li>`;
+  }).join('');
+}
+function detail(i){
+  const how = i.method === 'paper' ? '紙媒体で提出' : `Google Classroomで提出（${i.format === 'scan' ? '手書きの画像スキャン形式' : 'テキストファイル形式'}）`;
+  const box = (act, label, on, off) => `<label class="chk ${off?'off':''}"><input type="checkbox" data-act="${act}" ${on?'checked':''} ${off?'disabled':''}>${label}</label>`;
+  let sub;
+  if(i.method === 'paper') sub = box('submit','紙媒体で提出', false, false);
+  else if(i.format === 'scan') sub = box('scan','画像をスキャン', i.scanned, false) + box('submit','Classroomで提出', false, !i.scanned);
+  else sub = box('submit','Classroomで提出', false, false);
+  return `<div class="detail">
+    <h3>提出方法</h3><div>${how}</div>
+    <h3>進捗</h3>${box('done','完了', i.done, false)}
+    <h3>提出</h3>${sub}
+    <div class="row"><button class="btn danger" type="button" data-act="del">この課題を削除</button></div>
+  </div>`;
+}
+
+/* ---------- 操作 ---------- */
+$('list').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const id = el.closest('.card').dataset.id;
+  const it = state.items.find(x => x.id === id); if(!it) return;
+  const act = el.dataset.act;
+  if(act === 'toggle'){ open.has(id) ? open.delete(id) : open.add(id); render(); }
+  else if(act === 'del'){ if(confirm(`「${it.name}」を削除しますか？`)){ state.items = state.items.filter(x => x.id !== id); open.delete(id); save(); } }
+});
+$('list').addEventListener('change', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const id = el.closest('.card').dataset.id;
+  const it = state.items.find(x => x.id === id); if(!it) return;
+  const act = el.dataset.act, on = el.checked;
+  if(act === 'done') it.done = on;
+  else if(act === 'scan'){ it.scanned = on; }
+  else if(act === 'submit'){ it.submitted = true; open.delete(id); showToast(`「${it.name}」を提出済みにしました`, id); }
+  save();
+});
+function showToast(msg, id){
+  undoId = id; $('toastMsg').textContent = msg; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 6000);
+}
+$('undo').addEventListener('click', () => {
+  const it = state.items.find(x => x.id === undoId);
+  if(it){ it.submitted = false; open.add(it.id); save(); }
+  $('toast').hidden = true;
+});
+
+/* ---------- 追加フォーム ---------- */
+function fillDate(){
+  const now = new Date(), y = now.getFullYear();
+  $('fY').innerHTML = [y, y+1, y+2].map(v => `<option value="${v}">${v}年</option>`).join('');
+  $('fM').innerHTML = Array.from({length:12}, (_,k) => `<option value="${k+1}">${k+1}月</option>`).join('');
+  $('fY').value = y; $('fM').value = now.getMonth()+1;
+  fillDays(); $('fD').value = now.getDate();
+}
+function fillDays(){
+  const cur = +$('fD').value || 1, max = new Date(+$('fY').value, +$('fM').value, 0).getDate();
+  $('fD').innerHTML = Array.from({length:max}, (_,k) => `<option value="${k+1}">${k+1}日</option>`).join('');
+  $('fD').value = Math.min(cur, max);
+}
+$('fY').addEventListener('change', fillDays);
+$('fM').addEventListener('change', fillDays);
+$('fMethod').addEventListener('change', () => $('fmtWrap').hidden = $('fMethod').value !== 'classroom');
+$('toggleForm').addEventListener('click', () => { $('form').hidden = !$('form').hidden; if(!$('form').hidden) $('fName').focus(); });
+$('cancel').addEventListener('click', () => { $('form').hidden = true; $('form').reset(); fillDate(); $('fmtWrap').hidden = false; });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('fName').value.trim(); if(!name) return;
+  const method = $('fMethod').value;
+  state.items.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name, due: `${$('fY').value}-${pad($('fM').value)}-${pad($('fD').value)}`,
+    method, format: method === 'classroom' ? $('fFormat').value : null,
+    done:false, scanned:false, submitted:false
+  });
+  $('cancel').click(); save();
+});
+
+/* ---------- Google Drive 同期 ---------- */
+const clientId = () => CLIENT_ID || localStorage.getItem(LS_CID) || '';
+function setSync(t){ $('sync').textContent = t; }
+function initAuth(){
+  if(!window.google || !clientId()) return;
+  tc = google.accounts.oauth2.initTokenClient({
+    client_id: clientId(), scope: SCOPE,
+    callback: async r => {
+      if(r.error){ setSync('ログインできませんでした。もう一度お試しください。'); return; }
+      token = r.access_token; $('login').textContent = '再同期';
+      try{ await pull(); }catch(e){ setSync('同期に失敗しました: ' + e.message); }
+    }
+  });
+}
+$('login').addEventListener('click', () => {
+  if(!clientId()){ setSync('先に下の「Google連携の設定」でクライアントIDを保存してください。'); document.querySelector('details').open = true; return; }
+  if(!tc) initAuth();
+  if(!tc){ setSync('Googleのスクリプトを読み込み中です。少し待ってからもう一度押してください。'); return; }
+  tc.requestAccessToken({prompt: token ? '' : 'consent'});
+});
+$('saveCid').addEventListener('click', () => {
+  localStorage.setItem(LS_CID, $('cid').value.trim()); tc = null; initAuth();
+  setSync('クライアントIDを保存しました。「Googleでログイン」を押してください。');
+});
+async function api(url, opt = {}){
+  const r = await fetch(url, {...opt, headers:{...(opt.headers||{}), Authorization:'Bearer ' + token}});
+  if(r.status === 401){ token = null; $('login').textContent = 'Googleでログイン'; setSync('ログインの有効期限が切れました。もう一度ログインしてください。'); throw new Error('認証切れ'); }
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r;
+}
+async function findFile(){
+  const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
+  const r = await api(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`);
+  return (await r.json()).files[0]?.id || null;
+}
+async function pull(){
+  setSync('Driveと同期中…');
+  fileId = await findFile();
+  if(fileId){
+    const remote = await (await api(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`)).json();
+    if(remote && Array.isArray(remote.items) && (remote.updatedAt || 0) > state.updatedAt){
+      state = remote; try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+      render(); setSync('Driveから読み込みました。');
+      return;
+    }
+  }
+  await push();
+}
+async function push(){
+  if(!token) return;
+  try{
+    if(!fileId){
+      const r = await api('https://www.googleapis.com/drive/v3/files', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:FILE_NAME, mimeType:'application/json'})});
+      fileId = (await r.json()).id;
+    }
+    await api(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state)});
+    setSync('Driveに保存しました（' + new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}) + '）');
+  }catch(e){ if(token) setSync('保存に失敗しました: ' + e.message); }
+}
+
+/* ---------- 起動 ---------- */
+$('cid').value = localStorage.getItem(LS_CID) || '';
+fillDate(); render();
+setSync(clientId() ? 'ログインするとDriveと同期します。（未ログイン中はこの端末にのみ保存）' : 'Drive連携を使うには、下の設定でクライアントIDを入力してください。');
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="initAuth()"></script>
+</body>
+</html>
