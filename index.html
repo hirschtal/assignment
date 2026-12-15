@@ -64,6 +64,7 @@ button{cursor:pointer}
 .bar .hq{margin-left:0;align-self:center}
 .lh{display:flex;align-items:center;margin:20px 0 8px}
 .btn:disabled{opacity:.6;cursor:default}
+.mini{min-height:36px;padding:4px 12px;font-size:14px;margin-top:8px}
 
 #form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 #form[hidden],[hidden]{display:none!important}
@@ -98,14 +99,15 @@ details .btn{margin-right:6px}
     <button class="btn" id="notiBtn" type="button">通知を有効にする</button><button type="button" class="hq" data-help="h-noti" aria-label="通知のヘルプ" aria-expanded="false">?</button>
   </div>
   <p class="help" id="h-add" hidden>「＋ 課題を追加」を押すと入力フォームが開きます。課題名・種類・回数・期限・提出方法を選んで「追加する」を押すと、一覧に登録されます。</p>
-  <p class="help" id="h-noti" hidden>期限の1日前（前日と当日）になると、アプリを開いている間に通知します。最初に「通知を有効にする」を押して許可してください。アプリを閉じている間は通知できないため、画面上部の黄色い帯でも期限が近い課題をお知らせします。</p>
+  <p class="help" id="h-noti" hidden>期限の1日前（前日と当日）になると、アプリを開いている間に通知します。最初に「通知を有効にする」を押して許可してください。アプリを閉じている間は通知できないため、画面上部の黄色い帯でも期限が近い課題をお知らせします。提出にチェックを入れた課題は通知しません。</p>
 
   <form id="form" hidden>
     <h2 id="formTitle">課題を追加</h2>
     <label class="f" for="fName">課題名<button type="button" class="hq" data-help="h-name" aria-label="課題名のヘルプ" aria-expanded="false">?</button></label>
-    <p class="help" id="h-name" hidden>プルダウンから課題名（科目名など）を選びます。初めてのときや新しい名前のときは「その他」を選んで入力してください。一度入力した名前は、次回から選択肢に追加されます。</p>
+    <p class="help" id="h-name" hidden>プルダウンから課題名（科目名など）を選びます。初めてのときや新しい名前のときは「その他」を選んで入力してください。一度入力した名前は、次回から選択肢に追加されます。不要になった名前は、プルダウンで選んでから「この課題名を選択肢から削除」を押すと消せます（登録済みの課題は消えません）。</p>
     <select id="fName"></select>
     <input type="text" id="fNameT" placeholder="課題名を入力（例：数学）" maxlength="60" autocomplete="off" hidden>
+    <button type="button" class="btn danger mini" id="delName" hidden>この課題名を選択肢から削除</button>
 
     <label class="f" for="fKind">種類<button type="button" class="hq" data-help="h-kind" aria-label="種類のヘルプ" aria-expanded="false">?</button></label>
     <p class="help" id="h-kind" hidden>「課題」「レポート課題」から選びます。それ以外は「その他」で自由に入力でき（例：小テスト）、次回から選択肢に追加されます。</p>
@@ -144,7 +146,7 @@ details .btn{margin-right:6px}
   </form>
 
   <h2 class="lh">課題一覧<button type="button" class="hq" data-help="h-list" aria-label="課題一覧のヘルプ" aria-expanded="false">?</button></h2>
-  <p class="help" id="h-list" hidden>期限の近い順に並びます。左の数字は期限までの残り日数で、2日以内はオレンジ、期限切れは赤で表示されます。課題をタップすると詳細が開き、完了・提出のチェック、編集、削除ができます。提出にチェックを入れた課題は一覧から消えます。</p>
+  <p class="help" id="h-list" hidden>期限の近い順に並びます。左の数字は期限までの残り日数で、2日以内はオレンジ、期限切れは赤で表示されます。課題をタップすると詳細が開き、完了・提出のチェック、編集、削除ができます。提出にチェックを入れて「課題を終了」を押すと、その課題は一覧から消えます。</p>
   <ul id="list"></ul>
 
   <details>
@@ -160,7 +162,7 @@ details .btn{margin-right:6px}
 
 <script>
 // ★ クライアントIDをここに直接書くこともできます（画面下の設定欄から入力しても可）
-const CLIENT_ID = '702987742930-rav29vk7covj51m96cadqtqakquv054p.apps.googleusercontent.com';
+const CLIENT_ID = '';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const FILE_NAME = 'kadai-progress.json';
 const LS = 'kadai-state-v1', LS_CID = 'kadai-client-id', TK = 'kadai-token', SG = 'kadai-signed';
@@ -206,7 +208,7 @@ function todayStr(){ const t = new Date(); return `${t.getFullYear()}-${pad(t.ge
 /* ---------- 一覧 ---------- */
 function render(){
   const items = state.items.filter(i => !i.submitted).sort((a,b) => a.due.localeCompare(b.due));
-  const near = items.filter(i => { const n = daysLeft(i.due); return n === 0 || n === 1; });
+  const near = items.filter(i => { const n = daysLeft(i.due); return !i.subDone && (n === 0 || n === 1); });
   $('alert').hidden = !near.length;
   $('alert').textContent = near.length ? '期限が近い課題：' + near.map(i => `${title(i)}（${daysLeft(i.due) === 0 ? '今日' : '明日'}）`).join('、') : '';
   const ul = $('list');
@@ -224,7 +226,7 @@ function render(){
         <div class="stub ${cls}">${stub}</div>
         <div class="body">
           <div class="name">${esc(title(i))}</div>
-          <div class="meta"><span class="tag ${i.done?'done':''}">${i.done?'完了・未提出':'未完了'}</span>期限 ${fmtDue(i.due)}</div>
+          <div class="meta"><span class="tag ${i.done||i.subDone?'done':''}">${i.subDone?'提出済み':i.done?'完了・未提出':'未完了'}</span>期限 ${fmtDue(i.due)}</div>
         </div>
       </button>
       ${isOpen ? detail(i) : ''}
@@ -233,7 +235,7 @@ function render(){
 }
 const HP = {
   done:'課題を終えたら「完了」にチェックを入れます。完了にしても、提出のチェックを入れるまでは一覧に残ります。',
-  sub:'提出方法に合わせたチェック項目が出ます。書類をスキャンする形式では、スキャンにチェックを入れると「Classroomで提出」を押せるようになります。提出にチェックを入れると、この課題は一覧から消えます（直後の「元に戻す」で戻せます）。',
+  sub:'提出方法に合わせたチェック項目が出ます。書類をスキャンする形式では、スキャンにチェックを入れると「Classroomで提出」を押せるようになります。提出にチェックを入れると「課題を終了」を押せるようになり、押すとこの課題は一覧から消えます（直後の「元に戻す」で戻せます）。',
   edit:'「編集」で課題名・種類・回数・期限・提出方法を変更できます。「削除」は課題を完全に消します（元に戻せません）。'
 };
 const hqb = (id, label) => `<button type="button" class="hq" data-help="${id}" aria-label="${label}のヘルプ" aria-expanded="false">?</button>`;
@@ -247,18 +249,19 @@ function detail(i){
   const box = (act, label, on, off) => `<label class="chk ${off?'off':''}"><input type="checkbox" data-act="${act}" ${on?'checked':''} ${off?'disabled':''}>${label}</label>`;
   const f = fmtOf(i);
   let how, sub;
-  if(i.method === 'paper'){ how = '紙媒体で提出'; sub = box('submit','紙媒体で提出'); }
-  else if(i.method === 'other'){ how = esc(i.methodText || 'その他'); sub = box('submit', esc(i.methodText || 'その他') + 'で提出'); }
+  if(i.method === 'paper'){ how = '紙媒体で提出'; sub = box('submit','紙媒体で提出', i.subDone); }
+  else if(i.method === 'other'){ how = esc(i.methodText || 'その他'); sub = box('submit', esc(i.methodText || 'その他') + 'で提出', i.subDone); }
   else{
     how = `Google Classroomで提出（${FMT[f]}）`;
-    sub = f === 'scan' ? box('scan','書類をスキャン', i.scanned) + box('submit','Classroomで提出', false, !i.scanned)
-        : f === 'form' ? box('submit','Googleフォームで提出（Classroom）')
-        : box('submit','Classroomで提出');
+    sub = f === 'scan' ? box('scan','書類をスキャン', i.scanned) + box('submit','Classroomで提出', i.subDone, !i.scanned)
+        : f === 'form' ? box('submit','Googleフォームで提出（Classroom）', i.subDone)
+        : box('submit','Classroomで提出', i.subDone);
   }
   return `<div class="detail">
     <h3>提出方法</h3><div>${how}</div>
     <h3>進捗${hqb('h-done-'+i.id,'進捗')}</h3>${hpp('h-done-'+i.id, HP.done)}${box('done','完了', i.done)}
     <h3>提出${hqb('h-sub-'+i.id,'提出')}</h3>${hpp('h-sub-'+i.id, HP.sub)}${sub}
+    <div class="row"><button class="btn primary" type="button" data-act="finish" ${i.subDone?'':'disabled'}>課題を終了</button></div>
     <div class="row"><button class="btn" type="button" data-act="edit">編集</button><button class="btn danger" type="button" data-act="del">削除</button>${hqb('h-edit-'+i.id,'編集・削除')}</div>${hpp('h-edit-'+i.id, HP.edit)}
   </div>`;
 }
@@ -268,6 +271,7 @@ $('list').addEventListener('click', e => {
   const it = state.items.find(x => x.id === id); if(!it) return;
   const act = el.dataset.act;
   if(act === 'toggle'){ opened.has(id) ? opened.delete(id) : opened.add(id); render(); }
+  else if(act === 'finish'){ it.submitted = true; opened.delete(id); showToast(`「${title(it)}」を終了しました`, id); save(); }
   else if(act === 'edit') openForm(it);
   else if(act === 'del'){ if(confirm(`「${title(it)}」を削除しますか？`)){ state.items = state.items.filter(x => x.id !== id); opened.delete(id); save(); } }
 });
@@ -277,8 +281,8 @@ $('list').addEventListener('change', e => {
   const it = state.items.find(x => x.id === id); if(!it) return;
   const act = el.dataset.act, on = el.checked;
   if(act === 'done') it.done = on;
-  else if(act === 'scan') it.scanned = on;
-  else if(act === 'submit'){ it.submitted = true; opened.delete(id); showToast(`「${title(it)}」を提出済みにしました`, id); }
+  else if(act === 'scan'){ it.scanned = on; if(!on) it.subDone = false; }
+  else if(act === 'submit') it.subDone = on;
   save();
 });
 function showToast(msg, id){
@@ -323,9 +327,17 @@ function updatePreview(){
   const s = readCombo($('fName'),$('fNameT')).text, k = readCombo($('fKind'),$('fKindT')).text;
   $('preview').textContent = (s || '（課題名）') + ' 第' + $('fNum').value + '回' + (k || '（種類）');
 }
+function updateDelBtn(){ $('delName').hidden = !$('fName').value.startsWith('s:'); }
+$('delName').addEventListener('click', () => {
+  const name = $('fName').value.slice(2);
+  if(!confirm(`「${name}」を選択肢から削除しますか？\n（登録済みの課題は消えません）`)) return;
+  state.names = state.names.filter(n => n !== name);
+  fillCombo($('fName'),$('fNameT'),[],state.names);
+  updateNum(); updateDelBtn(); save();
+});
 function toggleFmt(){ $('fmtWrap').hidden = readCombo($('fMethod'),$('fMethodT')).key !== 'classroom'; }
 [['fName','fNameT'],['fKind','fKindT']].forEach(([s,t]) => {
-  $(s).addEventListener('change', () => { $(t).hidden = $(s).value !== '__o'; updateNum(); });
+  $(s).addEventListener('change', () => { $(t).hidden = $(s).value !== '__o'; updateNum(); updateDelBtn(); });
   $(t).addEventListener('input', updateNum);
 });
 $('fMethod').addEventListener('change', () => { $('fMethodT').hidden = $('fMethod').value !== '__o'; toggleFmt(); });
@@ -351,7 +363,7 @@ function openForm(it){
   }else{
     $('fDue').value = todayStr(); $('fFormat').value = 'scan'; updateNum();
   }
-  toggleFmt();
+  toggleFmt(); updateDelBtn();
   $('form').hidden = false;
   $('form').scrollIntoView({behavior:'smooth', block:'start'});
   $('fName').focus();
@@ -394,7 +406,7 @@ function notify(msg){
 function checkDue(){
   let changed = false;
   state.items.forEach(i => {
-    if(i.submitted || i.notified) return;
+    if(i.submitted || i.subDone || i.notified) return;
     const n = daysLeft(i.due);
     if(n >= 0 && n <= 1 && notify(`${title(i)}の期限は${n === 0 ? '今日' : '明日'}です（${fmtDue(i.due)}）`)){ i.notified = true; changed = true; }
   });
