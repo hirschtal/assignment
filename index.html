@@ -23,21 +23,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Zen Kaku 
 main{max-width:560px;margin:0 auto;padding:20px 16px 80px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 h1{font-size:24px;margin:0;font-weight:700}
+h2{font-size:18px;margin:0 0 8px}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .btn.danger{color:var(--late)}
-.sync{font-size:13px;color:var(--sub);margin:0 0 16px;min-height:1.6em}
+.sync{font-size:13px;color:var(--sub);margin:0 0 12px;min-height:1.6em}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.bar .btn.primary{flex:1}
+.bar .primary{flex:1}
+#alert{background:var(--soon-bg);color:var(--soon);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:500;font-size:14px}
+#alert[hidden]{display:none}
 
 #list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .head{all:unset;box-sizing:border-box;display:flex;width:100%;cursor:pointer;align-items:stretch}
 .head:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.stub{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;background:var(--far-bg);color:var(--ink);border-right:1px dashed var(--line)}
+.stub{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;background:var(--far-bg);border-right:1px dashed var(--line)}
 .stub b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .stub span{font-size:12px}
 .stub.soon{background:var(--soon-bg);color:var(--soon)}
@@ -53,19 +56,29 @@ button{cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 .chk.off{opacity:.45;cursor:not-allowed}
 .empty{text-align:center;color:var(--sub);padding:40px 12px;border:1px dashed var(--line);border-radius:14px}
+.hq{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;margin-left:6px;vertical-align:middle;border:1.5px solid var(--accent);border-radius:50%;background:none;color:var(--accent);font-size:13px;font-weight:700;line-height:1}
+.hq::after{content:"";position:absolute;inset:-10px}
+.hq[aria-expanded=true]{background:var(--accent);color:var(--accent-ink)}
+.help{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--far-bg);font-size:14px;line-height:1.7;font-weight:400;color:var(--ink)}
+.hr{display:flex;align-items:center}
+.bar .hq{margin-left:0;align-self:center}
+.lh{display:flex;align-items:center;margin:20px 0 8px}
+.btn:disabled{opacity:.6;cursor:default}
 
 #form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
-#form[hidden]{display:none}
-label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
-label.f:first-child{margin-top:0}
-input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.date{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
-.row{display:flex;gap:8px;margin-top:16px}
+#form[hidden],[hidden]{display:none!important}
+label.f{display:block;font-size:14px;color:var(--sub);margin:14px 0 4px}
+#form h2+label.f{margin-top:0}
+input[type=text],input[type=date],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+select+input[type=text]{margin-top:8px}
+.pv{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--far-bg);font-weight:700;overflow-wrap:anywhere}
+.err{color:var(--late);font-size:14px;margin:10px 0 0;min-height:1.4em}
+.row{display:flex;gap:8px;margin-top:14px}
 .row .btn{flex:1}
 details{margin-top:28px;font-size:14px;color:var(--sub)}
 details input{margin:8px 0}
+details .btn{margin-right:6px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:14px;max-width:calc(100% - 32px)}
-#toast[hidden]{display:none}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
 @media (prefers-reduced-motion:no-preference){.detail{animation:open .18s ease-out}@keyframes open{from{opacity:0;transform:translateY(-4px)}}}
 </style>
@@ -74,70 +87,102 @@ details input{margin:8px 0}
 <main>
   <header>
     <h1>課題進捗</h1>
-    <button class="btn" id="login" type="button">Googleでログイン</button>
+    <div class="hr"><button class="btn" id="login" type="button">Googleでログイン</button><button type="button" class="hq" data-help="h-login" aria-label="ログインのヘルプ" aria-expanded="false">?</button></div>
   </header>
+  <p class="help" id="h-login" hidden>Googleアカウントでログインすると、課題データがGoogle Driveの kadai-progress.json に保存され、スマホとパソコンで同じ内容を見られます。ログインは約1時間で切れますが、画面をタップすると自動で再ログインを試みます。ログインしなくても、この端末には保存されます。</p>
   <p class="sync" id="sync" role="status"></p>
+  <div id="alert" role="status" hidden></div>
 
-  <div class="bar"><button class="btn primary" id="toggleForm" type="button">＋ 課題を追加</button></div>
+  <div class="bar">
+    <button class="btn primary" id="toggleForm" type="button">＋ 課題を追加</button><button type="button" class="hq" data-help="h-add" aria-label="課題の追加のヘルプ" aria-expanded="false">?</button>
+    <button class="btn" id="notiBtn" type="button">通知を有効にする</button><button type="button" class="hq" data-help="h-noti" aria-label="通知のヘルプ" aria-expanded="false">?</button>
+  </div>
+  <p class="help" id="h-add" hidden>「＋ 課題を追加」を押すと入力フォームが開きます。課題名・種類・回数・期限・提出方法を選んで「追加する」を押すと、一覧に登録されます。</p>
+  <p class="help" id="h-noti" hidden>期限の1日前（前日と当日）になると、アプリを開いている間に通知します。最初に「通知を有効にする」を押して許可してください。アプリを閉じている間は通知できないため、画面上部の黄色い帯でも期限が近い課題をお知らせします。</p>
 
   <form id="form" hidden>
-    <label class="f" for="fName">課題名</label>
-    <input type="text" id="fName" required maxlength="100" autocomplete="off">
+    <h2 id="formTitle">課題を追加</h2>
+    <label class="f" for="fName">課題名<button type="button" class="hq" data-help="h-name" aria-label="課題名のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-name" hidden>プルダウンから課題名（科目名など）を選びます。初めてのときや新しい名前のときは「その他」を選んで入力してください。一度入力した名前は、次回から選択肢に追加されます。</p>
+    <select id="fName"></select>
+    <input type="text" id="fNameT" placeholder="課題名を入力（例：数学）" maxlength="60" autocomplete="off" hidden>
 
-    <label class="f">期限</label>
-    <div class="date">
-      <select id="fY" aria-label="年"></select>
-      <select id="fM" aria-label="月"></select>
-      <select id="fD" aria-label="日"></select>
-    </div>
+    <label class="f" for="fKind">種類<button type="button" class="hq" data-help="h-kind" aria-label="種類のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-kind" hidden>「課題」「レポート課題」から選びます。それ以外は「その他」で自由に入力でき（例：小テスト）、次回から選択肢に追加されます。</p>
+    <select id="fKind"></select>
+    <input type="text" id="fKindT" placeholder="種類を入力（例：小テスト）" maxlength="30" autocomplete="off" hidden>
 
-    <label class="f" for="fMethod">提出方法</label>
-    <select id="fMethod">
-      <option value="classroom">Google Classroomで提出</option>
-      <option value="paper">紙媒体で提出</option>
-    </select>
+    <label class="f" for="fNum">回数<button type="button" class="hq" data-help="h-num" aria-label="回数のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-num" hidden>「第○回」を選びます。同じ課題名・種類の前回の次の回数が自動で選ばれますが、変更もできます。下の灰色の欄は、一覧に表示される名前の見本です。</p>
+    <select id="fNum"></select>
+    <p class="pv" id="preview"></p>
+
+    <label class="f" for="fDue">期限（カレンダーから選択）<button type="button" class="hq" data-help="h-due" aria-label="期限のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-due" hidden>入力欄をタップするとカレンダーが開きます。日付をタップして選びます。年や月は、カレンダー上部の矢印や年月の表示から切り替えられます。</p>
+    <input type="date" id="fDue" required>
+
+    <label class="f" for="fMethod">提出方法<button type="button" class="hq" data-help="h-method" aria-label="提出方法のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-method" hidden>「Google Classroomで提出」「紙媒体で提出」から選びます。メールなど別の方法は「その他」に入力してください。入力した方法は、次回から選択肢に追加されます。</p>
+    <select id="fMethod"></select>
+    <input type="text" id="fMethodT" placeholder="提出方法を入力（例：メール）" maxlength="40" autocomplete="off" hidden>
 
     <div id="fmtWrap">
-      <label class="f" for="fFormat">Classroomでの提出形式</label>
+      <label class="f" for="fFormat">Classroomでの提出形式<button type="button" class="hq" data-help="h-fmt" aria-label="提出形式のヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-fmt" hidden>Classroomで提出する場合の形式です。「書類をスキャン」は、紙をスキャンしてからClassroomで提出するもの、「Googleフォーム」はフォームで提出するもの、どちらでもなければ「その他」を選びます。</p>
       <select id="fFormat">
-        <option value="text">テキストファイル形式</option>
-        <option value="scan">手書きの画像スキャン形式</option>
+        <option value="scan">書類をスキャン</option>
+        <option value="form">Googleフォーム</option>
+        <option value="other">その他</option>
       </select>
     </div>
 
+    <p class="err" id="err" role="alert"></p>
     <div class="row">
       <button class="btn" type="button" id="cancel">キャンセル</button>
-      <button class="btn primary" type="submit">追加する</button>
+      <button class="btn primary" type="submit" id="submitBtn">追加する</button>
     </div>
   </form>
 
+  <h2 class="lh">課題一覧<button type="button" class="hq" data-help="h-list" aria-label="課題一覧のヘルプ" aria-expanded="false">?</button></h2>
+  <p class="help" id="h-list" hidden>期限の近い順に並びます。左の数字は期限までの残り日数で、2日以内はオレンジ、期限切れは赤で表示されます。課題をタップすると詳細が開き、完了・提出のチェック、編集、削除ができます。提出にチェックを入れた課題は一覧から消えます。</p>
   <ul id="list"></ul>
 
   <details>
     <summary>Google連携の設定</summary>
-    <p>Google CloudのOAuthクライアントIDを入力すると、課題データをDriveの <code>kadai-progress.json</code> に保存できます。</p>
+    <p>Google CloudのOAuthクライアントIDを入力すると、課題データをDriveの <code>kadai-progress.json</code> に保存できます。<button type="button" class="hq" data-help="h-cid" aria-label="Google連携の設定のヘルプ" aria-expanded="false">?</button></p>
+    <p class="help" id="h-cid" hidden>Google Cloudで作成した「OAuthクライアントID」を貼って「IDを保存」を押します。ファイルの CLIENT_ID に書いておけば、この入力は不要です。「ログアウト」を押すと、この端末のログイン情報が削除されます。</p>
     <input type="text" id="cid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" aria-label="OAuthクライアントID">
     <button class="btn" id="saveCid" type="button">IDを保存</button>
+    <button class="btn" id="logout" type="button">ログアウト</button>
   </details>
 </main>
 <div id="toast" hidden><span id="toastMsg"></span><button type="button" id="undo">元に戻す</button></div>
 
 <script>
 // ★ クライアントIDをここに直接書くこともできます（画面下の設定欄から入力しても可）
-const CLIENT_ID = '702987742930-rav29vk7covj51m96cadqtqakquv054p.apps.googleusercontent.com';
+const CLIENT_ID = '';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const FILE_NAME = 'kadai-progress.json';
-const LS = 'kadai-state-v1', LS_CID = 'kadai-client-id';
+const LS = 'kadai-state-v1', LS_CID = 'kadai-client-id', TK = 'kadai-token', SG = 'kadai-signed';
+const KINDS = [['課題','課題'],['レポート課題','レポート課題']];
+const METHODS = [['classroom','Google Classroomで提出'],['paper','紙媒体で提出']];
+const FMT = {scan:'書類をスキャン', form:'Googleフォーム', other:'その他'};
 
 let state = load();
-let open = new Set();
-let token = null, fileId = null, tc = null, pushTimer = null, undoId = null, toastTimer = null;
+let opened = new Set();
+let token = null, fileId = null, tc = null, pushTimer = null, undoId = null, toastTimer = null, editingId = null, armed = false, expTimer = null;
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
 
-function load(){
-  try{ const s = JSON.parse(localStorage.getItem(LS)); if(s && Array.isArray(s.items)) return s; }catch(e){}
-  return {updatedAt:0, items:[]};
+function norm(s){
+  s = s && typeof s === 'object' ? s : {};
+  s.items = Array.isArray(s.items) ? s.items : [];
+  ['names','kinds','methods'].forEach(k => { s[k] = Array.isArray(s[k]) ? s[k] : []; });
+  s.updatedAt = s.updatedAt || 0;
+  return s;
 }
+function load(){ try{ return norm(JSON.parse(localStorage.getItem(LS))); }catch(e){ return norm({}); } }
 function save(){
   state.updatedAt = Date.now();
   try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
@@ -145,8 +190,9 @@ function save(){
   clearTimeout(pushTimer);
   pushTimer = setTimeout(push, 800);
 }
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad = n => String(n).padStart(2,'0');
+const addUniq = (arr, v) => { if(v && !arr.includes(v)) arr.push(v); };
+const title = i => i.subject ? `${i.subject} 第${i.num}回${i.kind}` : (i.name || '');
+const fmtOf = i => i.format === 'scan' ? 'scan' : i.format === 'form' ? 'form' : 'other';
 
 /* ---------- 日付 ---------- */
 function daysLeft(due){
@@ -155,10 +201,14 @@ function daysLeft(due){
   return Math.round((new Date(y,m-1,d) - t) / 864e5);
 }
 function fmtDue(due){ const [y,m,d] = due.split('-'); return `${y}年${+m}月${+d}日`; }
+function todayStr(){ const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; }
 
-/* ---------- 描画 ---------- */
+/* ---------- 一覧 ---------- */
 function render(){
   const items = state.items.filter(i => !i.submitted).sort((a,b) => a.due.localeCompare(b.due));
+  const near = items.filter(i => { const n = daysLeft(i.due); return n === 0 || n === 1; });
+  $('alert').hidden = !near.length;
+  $('alert').textContent = near.length ? '期限が近い課題：' + near.map(i => `${title(i)}（${daysLeft(i.due) === 0 ? '今日' : '明日'}）`).join('、') : '';
   const ul = $('list');
   if(!items.length){
     ul.innerHTML = '<li class="empty">未提出の課題はありません。<br>「＋ 課題を追加」から登録できます。</li>';
@@ -168,12 +218,12 @@ function render(){
     const n = daysLeft(i.due);
     const cls = n < 0 ? 'late' : n <= 2 ? 'soon' : '';
     const stub = n < 0 ? `<b>${-n}</b><span>日超過</span>` : n === 0 ? `<b>今日</b><span>まで</span>` : `<b>${n}</b><span>日後</span>`;
-    const isOpen = open.has(i.id);
+    const isOpen = opened.has(i.id);
     return `<li class="card" data-id="${i.id}">
       <button class="head" type="button" aria-expanded="${isOpen}" data-act="toggle">
         <div class="stub ${cls}">${stub}</div>
         <div class="body">
-          <div class="name">${esc(i.name)}</div>
+          <div class="name">${esc(title(i))}</div>
           <div class="meta"><span class="tag ${i.done?'done':''}">${i.done?'完了・未提出':'未完了'}</span>期限 ${fmtDue(i.due)}</div>
         </div>
       </button>
@@ -181,29 +231,45 @@ function render(){
     </li>`;
   }).join('');
 }
+const HP = {
+  done:'課題を終えたら「完了」にチェックを入れます。完了にしても、提出のチェックを入れるまでは一覧に残ります。',
+  sub:'提出方法に合わせたチェック項目が出ます。書類をスキャンする形式では、スキャンにチェックを入れると「Classroomで提出」を押せるようになります。提出にチェックを入れると、この課題は一覧から消えます（直後の「元に戻す」で戻せます）。',
+  edit:'「編集」で課題名・種類・回数・期限・提出方法を変更できます。「削除」は課題を完全に消します（元に戻せません）。'
+};
+const hqb = (id, label) => `<button type="button" class="hq" data-help="${id}" aria-label="${label}のヘルプ" aria-expanded="false">?</button>`;
+const hpp = (id, t) => `<p class="help" id="${id}" hidden>${t}</p>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.hq'); if(!b) return;
+  const p = $(b.dataset.help); if(!p) return;
+  p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden));
+});
 function detail(i){
-  const how = i.method === 'paper' ? '紙媒体で提出' : `Google Classroomで提出（${i.format === 'scan' ? '手書きの画像スキャン形式' : 'テキストファイル形式'}）`;
   const box = (act, label, on, off) => `<label class="chk ${off?'off':''}"><input type="checkbox" data-act="${act}" ${on?'checked':''} ${off?'disabled':''}>${label}</label>`;
-  let sub;
-  if(i.method === 'paper') sub = box('submit','紙媒体で提出', false, false);
-  else if(i.format === 'scan') sub = box('scan','画像をスキャン', i.scanned, false) + box('submit','Classroomで提出', false, !i.scanned);
-  else sub = box('submit','Classroomで提出', false, false);
+  const f = fmtOf(i);
+  let how, sub;
+  if(i.method === 'paper'){ how = '紙媒体で提出'; sub = box('submit','紙媒体で提出'); }
+  else if(i.method === 'other'){ how = esc(i.methodText || 'その他'); sub = box('submit', esc(i.methodText || 'その他') + 'で提出'); }
+  else{
+    how = `Google Classroomで提出（${FMT[f]}）`;
+    sub = f === 'scan' ? box('scan','書類をスキャン', i.scanned) + box('submit','Classroomで提出', false, !i.scanned)
+        : f === 'form' ? box('submit','Googleフォームで提出（Classroom）')
+        : box('submit','Classroomで提出');
+  }
   return `<div class="detail">
     <h3>提出方法</h3><div>${how}</div>
-    <h3>進捗</h3>${box('done','完了', i.done, false)}
-    <h3>提出</h3>${sub}
-    <div class="row"><button class="btn danger" type="button" data-act="del">この課題を削除</button></div>
+    <h3>進捗${hqb('h-done-'+i.id,'進捗')}</h3>${hpp('h-done-'+i.id, HP.done)}${box('done','完了', i.done)}
+    <h3>提出${hqb('h-sub-'+i.id,'提出')}</h3>${hpp('h-sub-'+i.id, HP.sub)}${sub}
+    <div class="row"><button class="btn" type="button" data-act="edit">編集</button><button class="btn danger" type="button" data-act="del">削除</button>${hqb('h-edit-'+i.id,'編集・削除')}</div>${hpp('h-edit-'+i.id, HP.edit)}
   </div>`;
 }
-
-/* ---------- 操作 ---------- */
 $('list').addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
   const id = el.closest('.card').dataset.id;
   const it = state.items.find(x => x.id === id); if(!it) return;
   const act = el.dataset.act;
-  if(act === 'toggle'){ open.has(id) ? open.delete(id) : open.add(id); render(); }
-  else if(act === 'del'){ if(confirm(`「${it.name}」を削除しますか？`)){ state.items = state.items.filter(x => x.id !== id); open.delete(id); save(); } }
+  if(act === 'toggle'){ opened.has(id) ? opened.delete(id) : opened.add(id); render(); }
+  else if(act === 'edit') openForm(it);
+  else if(act === 'del'){ if(confirm(`「${title(it)}」を削除しますか？`)){ state.items = state.items.filter(x => x.id !== id); opened.delete(id); save(); } }
 });
 $('list').addEventListener('change', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
@@ -211,8 +277,8 @@ $('list').addEventListener('change', e => {
   const it = state.items.find(x => x.id === id); if(!it) return;
   const act = el.dataset.act, on = el.checked;
   if(act === 'done') it.done = on;
-  else if(act === 'scan'){ it.scanned = on; }
-  else if(act === 'submit'){ it.submitted = true; open.delete(id); showToast(`「${it.name}」を提出済みにしました`, id); }
+  else if(act === 'scan') it.scanned = on;
+  else if(act === 'submit'){ it.submitted = true; opened.delete(id); showToast(`「${title(it)}」を提出済みにしました`, id); }
   save();
 });
 function showToast(msg, id){
@@ -221,68 +287,186 @@ function showToast(msg, id){
 }
 $('undo').addEventListener('click', () => {
   const it = state.items.find(x => x.id === undoId);
-  if(it){ it.submitted = false; open.add(it.id); save(); }
+  if(it){ it.submitted = false; opened.add(it.id); save(); }
   $('toast').hidden = true;
 });
 
-/* ---------- 追加フォーム ---------- */
-function fillDate(){
-  const now = new Date(), y = now.getFullYear();
-  $('fY').innerHTML = [y, y+1, y+2].map(v => `<option value="${v}">${v}年</option>`).join('');
-  $('fM').innerHTML = Array.from({length:12}, (_,k) => `<option value="${k+1}">${k+1}月</option>`).join('');
-  $('fY').value = y; $('fM').value = now.getMonth()+1;
-  fillDays(); $('fD').value = now.getDate();
+/* ---------- フォーム（プルダウン＋「その他」入力） ---------- */
+function fillCombo(sel, inp, fixed, saved){
+  sel.innerHTML = fixed.map(([k,l]) => `<option value="f:${esc(k)}">${esc(l)}</option>`).join('')
+    + saved.map(s => `<option value="s:${esc(s)}">${esc(s)}</option>`).join('')
+    + '<option value="__o">その他</option>';
+  sel.value = sel.options[0].value; inp.value = ''; inp.hidden = sel.value !== '__o';
 }
-function fillDays(){
-  const cur = +$('fD').value || 1, max = new Date(+$('fY').value, +$('fM').value, 0).getDate();
-  $('fD').innerHTML = Array.from({length:max}, (_,k) => `<option value="${k+1}">${k+1}日</option>`).join('');
-  $('fD').value = Math.min(cur, max);
+function setCombo(sel, inp, text, fixed){
+  const f = fixed.find(([k,l]) => l === text);
+  const v = f ? 'f:' + f[0] : 's:' + text;
+  if([...sel.options].some(o => o.value === v)) sel.value = v;
+  else{ sel.value = '__o'; inp.value = text; }
+  inp.hidden = sel.value !== '__o';
 }
-$('fY').addEventListener('change', fillDays);
-$('fM').addEventListener('change', fillDays);
-$('fMethod').addEventListener('change', () => $('fmtWrap').hidden = $('fMethod').value !== 'classroom');
-$('toggleForm').addEventListener('click', () => { $('form').hidden = !$('form').hidden; if(!$('form').hidden) $('fName').focus(); });
-$('cancel').addEventListener('click', () => { $('form').hidden = true; $('form').reset(); fillDate(); $('fmtWrap').hidden = false; });
+function readCombo(sel, inp){
+  const v = sel.value;
+  if(v === '__o') return {text: inp.value.trim()};
+  if(v.startsWith('f:')) return {key: v.slice(2), text: sel.selectedOptions[0].textContent};
+  return {text: v.slice(2)};
+}
+function nextNum(subject, kind, except){
+  const nums = state.items.filter(i => i.subject === subject && i.kind === kind && i.id !== except).map(i => i.num || 0);
+  return Math.min(30, (nums.length ? Math.max(...nums) : 0) + 1);
+}
+function updateNum(){
+  $('fNum').value = nextNum(readCombo($('fName'),$('fNameT')).text, readCombo($('fKind'),$('fKindT')).text, editingId);
+  updatePreview();
+}
+function updatePreview(){
+  const s = readCombo($('fName'),$('fNameT')).text, k = readCombo($('fKind'),$('fKindT')).text;
+  $('preview').textContent = (s || '（課題名）') + ' 第' + $('fNum').value + '回' + (k || '（種類）');
+}
+function toggleFmt(){ $('fmtWrap').hidden = readCombo($('fMethod'),$('fMethodT')).key !== 'classroom'; }
+[['fName','fNameT'],['fKind','fKindT']].forEach(([s,t]) => {
+  $(s).addEventListener('change', () => { $(t).hidden = $(s).value !== '__o'; updateNum(); });
+  $(t).addEventListener('input', updateNum);
+});
+$('fMethod').addEventListener('change', () => { $('fMethodT').hidden = $('fMethod').value !== '__o'; toggleFmt(); });
+$('fNum').addEventListener('change', updatePreview);
+
+function openForm(it){
+  editingId = it ? it.id : null;
+  $('formTitle').textContent = it ? '課題を編集' : '課題を追加';
+  $('submitBtn').textContent = it ? '保存する' : '追加する';
+  $('err').textContent = '';
+  fillCombo($('fName'),$('fNameT'),[],state.names);
+  fillCombo($('fKind'),$('fKindT'),KINDS,state.kinds);
+  fillCombo($('fMethod'),$('fMethodT'),METHODS,state.methods);
+  $('fNum').innerHTML = Array.from({length:30}, (_,k) => `<option value="${k+1}">第${k+1}回</option>`).join('');
+  if(it){
+    setCombo($('fName'),$('fNameT'), it.subject || it.name || '', []);
+    setCombo($('fKind'),$('fKindT'), it.kind || '課題', KINDS);
+    $('fNum').value = it.num || 1;
+    $('fDue').value = it.due;
+    setCombo($('fMethod'),$('fMethodT'), it.method === 'classroom' ? METHODS[0][1] : it.method === 'paper' ? METHODS[1][1] : (it.methodText || ''), METHODS);
+    $('fFormat').value = fmtOf(it);
+    updatePreview();
+  }else{
+    $('fDue').value = todayStr(); $('fFormat').value = 'scan'; updateNum();
+  }
+  toggleFmt();
+  $('form').hidden = false;
+  $('form').scrollIntoView({behavior:'smooth', block:'start'});
+  $('fName').focus();
+}
+function closeForm(){ $('form').hidden = true; editingId = null; }
+$('toggleForm').addEventListener('click', () => { if(!$('form').hidden && !editingId) closeForm(); else openForm(null); });
+$('cancel').addEventListener('click', closeForm);
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('fName').value.trim(); if(!name) return;
-  const method = $('fMethod').value;
-  state.items.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    name, due: `${$('fY').value}-${pad($('fM').value)}-${pad($('fD').value)}`,
-    method, format: method === 'classroom' ? $('fFormat').value : null,
-    done:false, scanned:false, submitted:false
-  });
-  $('cancel').click(); save();
+  const subject = readCombo($('fName'),$('fNameT')).text;
+  const kind = readCombo($('fKind'),$('fKindT')).text;
+  const m = readCombo($('fMethod'),$('fMethodT'));
+  const method = m.key || 'other', methodText = m.key ? '' : m.text;
+  const err = t => { $('err').textContent = t; };
+  if(!subject) return err('課題名を入力してください。');
+  if(!kind) return err('種類を入力してください。');
+  if(method === 'other' && !methodText) return err('提出方法を入力してください。');
+  if(!$('fDue').value) return err('期限を選択してください。');
+  addUniq(state.names, subject);
+  if(!KINDS.some(([k,l]) => l === kind)) addUniq(state.kinds, kind);
+  if(method === 'other') addUniq(state.methods, methodText);
+  const data = {
+    subject, kind, num: +$('fNum').value, due: $('fDue').value,
+    method, methodText, format: method === 'classroom' ? $('fFormat').value : null
+  };
+  if(editingId){
+    const it = state.items.find(x => x.id === editingId);
+    if(it){ if(it.due !== data.due) it.notified = false; Object.assign(it, data); }
+  }else{
+    state.items.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), done:false, scanned:false, submitted:false, notified:false, ...data});
+  }
+  closeForm(); save(); checkDue();
 });
 
-/* ---------- Google Drive 同期 ---------- */
+/* ---------- 通知（期限1日前） ---------- */
+function notify(msg){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return false;
+  try{ new Notification('課題の期限が近づいています', {body: msg}); return true; }catch(e){ return false; }
+}
+function checkDue(){
+  let changed = false;
+  state.items.forEach(i => {
+    if(i.submitted || i.notified) return;
+    const n = daysLeft(i.due);
+    if(n >= 0 && n <= 1 && notify(`${title(i)}の期限は${n === 0 ? '今日' : '明日'}です（${fmtDue(i.due)}）`)){ i.notified = true; changed = true; }
+  });
+  if(changed) save();
+}
+function updateNotiBtn(){
+  const ok = 'Notification' in window, p = ok ? Notification.permission : '';
+  $('notiBtn').textContent = !ok ? '通知：非対応' : p === 'granted' ? '通知：オン' : p === 'denied' ? '通知：ブロック中' : '通知を有効にする';
+  $('notiBtn').disabled = p !== 'default';
+}
+$('notiBtn').addEventListener('click', () => {
+  Notification.requestPermission().then(() => { updateNotiBtn(); checkDue(); });
+});
+setInterval(checkDue, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ render(); checkDue(); } });
+
+/* ---------- Google Drive 同期・ログイン維持 ---------- */
 const clientId = () => CLIENT_ID || localStorage.getItem(LS_CID) || '';
 function setSync(t){ $('sync').textContent = t; }
+function gotToken(t, sec){
+  token = t;
+  const exp = Date.now() + sec * 1000 - 60000;
+  try{ localStorage.setItem(TK, JSON.stringify({t, exp})); localStorage.setItem(SG, '1'); }catch(e){}
+  $('login').textContent = '再同期';
+  clearTimeout(expTimer);
+  expTimer = setTimeout(() => { token = null; setSync('ログイン期限が切れました。画面をタップすると自動で再ログインします。'); armSilent(); }, Math.max(1000, exp - Date.now()));
+}
+function restoreTok(){
+  try{ const o = JSON.parse(localStorage.getItem(TK)); if(o && o.exp > Date.now() + 5000){ gotToken(o.t, (o.exp - Date.now() + 60000) / 1000); return true; } }catch(e){}
+  return false;
+}
+function armSilent(){
+  if(armed || !tc) return; armed = true;
+  document.addEventListener('pointerdown', () => { armed = false; if(!token) tc.requestAccessToken({prompt: ''}); }, {once: true});
+}
+async function sync(){ try{ await pull(); }catch(e){ setSync('同期に失敗しました: ' + e.message); } }
 function initAuth(){
   if(!window.google || !clientId()) return;
   tc = google.accounts.oauth2.initTokenClient({
     client_id: clientId(), scope: SCOPE,
-    callback: async r => {
+    callback: r => {
       if(r.error){ setSync('ログインできませんでした。もう一度お試しください。'); return; }
-      token = r.access_token; $('login').textContent = '再同期';
-      try{ await pull(); }catch(e){ setSync('同期に失敗しました: ' + e.message); }
-    }
+      gotToken(r.access_token, +r.expires_in); sync();
+    },
+    error_callback: () => setSync('ログイン画面を開けませんでした。「Googleでログイン」を押してください。')
   });
+  if(restoreTok()) sync();
+  else if(localStorage.getItem(SG)){ setSync('ログイン期限が切れました。画面をタップすると自動で再ログインします。'); armSilent(); }
 }
 $('login').addEventListener('click', () => {
   if(!clientId()){ setSync('先に下の「Google連携の設定」でクライアントIDを保存してください。'); document.querySelector('details').open = true; return; }
   if(!tc) initAuth();
   if(!tc){ setSync('Googleのスクリプトを読み込み中です。少し待ってからもう一度押してください。'); return; }
-  tc.requestAccessToken({prompt: token ? '' : 'consent'});
+  tc.requestAccessToken({prompt: localStorage.getItem(SG) ? '' : 'consent'});
 });
 $('saveCid').addEventListener('click', () => {
   localStorage.setItem(LS_CID, $('cid').value.trim()); tc = null; initAuth();
   setSync('クライアントIDを保存しました。「Googleでログイン」を押してください。');
 });
+$('logout').addEventListener('click', () => {
+  if(token && window.google) google.accounts.oauth2.revoke(token, () => {});
+  token = null; fileId = null; clearTimeout(expTimer);
+  localStorage.removeItem(TK); localStorage.removeItem(SG);
+  $('login').textContent = 'Googleでログイン'; setSync('ログアウトしました。');
+});
 async function api(url, opt = {}){
   const r = await fetch(url, {...opt, headers:{...(opt.headers||{}), Authorization:'Bearer ' + token}});
-  if(r.status === 401){ token = null; $('login').textContent = 'Googleでログイン'; setSync('ログインの有効期限が切れました。もう一度ログインしてください。'); throw new Error('認証切れ'); }
+  if(r.status === 401){
+    token = null; localStorage.removeItem(TK);
+    setSync('ログイン期限が切れました。画面をタップすると自動で再ログインします。'); armSilent();
+    throw new Error('認証切れ');
+  }
   if(!r.ok) throw new Error('HTTP ' + r.status);
   return r;
 }
@@ -297,8 +481,8 @@ async function pull(){
   if(fileId){
     const remote = await (await api(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`)).json();
     if(remote && Array.isArray(remote.items) && (remote.updatedAt || 0) > state.updatedAt){
-      state = remote; try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
-      render(); setSync('Driveから読み込みました。');
+      state = norm(remote); try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+      render(); checkDue(); setSync('Driveから読み込みました。');
       return;
     }
   }
@@ -318,7 +502,7 @@ async function push(){
 
 /* ---------- 起動 ---------- */
 $('cid').value = localStorage.getItem(LS_CID) || '';
-fillDate(); render();
+render(); updateNotiBtn(); checkDue();
 setSync(clientId() ? 'ログインするとDriveと同期します。（未ログイン中はこの端末にのみ保存）' : 'Drive連携を使うには、下の設定でクライアントIDを入力してください。');
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initAuth()"></script>
