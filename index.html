@@ -76,9 +76,7 @@ select+input[type=text]{margin-top:8px}
 .err{color:var(--late);font-size:14px;margin:10px 0 0;min-height:1.4em}
 .row{display:flex;gap:8px;margin-top:14px}
 .row .btn{flex:1}
-details{margin-top:28px;font-size:14px;color:var(--sub)}
-details input{margin:8px 0}
-details .btn{margin-right:6px}
+.foot{margin-top:28px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:14px;max-width:calc(100% - 32px)}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
 @media (prefers-reduced-motion:no-preference){.detail{animation:open .18s ease-out}@keyframes open{from{opacity:0;transform:translateY(-4px)}}}
@@ -99,7 +97,7 @@ details .btn{margin-right:6px}
     <button class="btn" id="notiBtn" type="button">通知を有効にする</button><button type="button" class="hq" data-help="h-noti" aria-label="通知のヘルプ" aria-expanded="false">?</button>
   </div>
   <p class="help" id="h-add" hidden>「＋ 課題を追加」を押すと入力フォームが開きます。課題名・種類・回数・期限・提出方法を選んで「追加する」を押すと、一覧に登録されます。</p>
-  <p class="help" id="h-noti" hidden>期限の1日前（前日と当日）になると、アプリを開いている間に通知します。最初に「通知を有効にする」を押して許可してください。アプリを閉じている間は通知できないため、画面上部の黄色い帯でも期限が近い課題をお知らせします。提出にチェックを入れた課題は通知しません。</p>
+  <p class="help" id="h-noti" hidden>期限が近づくと、アプリを開いている間に通知します。通知する時期は課題ごとに設定でき、設定しなければレポート課題は1週間前、それ以外は1日前です。最初に「通知を有効にする」を押して許可してください。アプリを閉じている間は通知できないため、画面上部の黄色い帯でも期限が近い課題をお知らせします。提出にチェックを入れた課題は通知しません。</p>
 
   <form id="form" hidden>
     <h2 id="formTitle">課題を追加</h2>
@@ -122,6 +120,20 @@ details .btn{margin-right:6px}
     <label class="f" for="fDue">期限（カレンダーから選択）<button type="button" class="hq" data-help="h-due" aria-label="期限のヘルプ" aria-expanded="false">?</button></label>
     <p class="help" id="h-due" hidden>入力欄をタップするとカレンダーが開きます。日付をタップして選びます。年や月は、カレンダー上部の矢印や年月の表示から切り替えられます。</p>
     <input type="date" id="fDue" required>
+
+    <label class="f" for="fNotify">通知タイミング<button type="button" class="hq" data-help="h-notify" aria-label="通知タイミングのヘルプ" aria-expanded="false">?</button></label>
+    <p class="help" id="h-notify" hidden>期限の何日前に通知するかを選びます。「自動」のままなら、レポート課題は1週間前、それ以外（課題・その他の種類）は1日前になります。「通知しない」を選ぶと、その課題は通知も黄色い帯の表示も行いません。通知は、アプリを開いている間（または開いたとき）に出ます。</p>
+    <select id="fNotify">
+      <option value="auto">自動（レポート課題は1週間前、他は1日前）</option>
+      <option value="0">当日</option>
+      <option value="1">1日前</option>
+      <option value="2">2日前</option>
+      <option value="3">3日前</option>
+      <option value="5">5日前</option>
+      <option value="7">1週間前</option>
+      <option value="14">2週間前</option>
+      <option value="off">通知しない</option>
+    </select>
 
     <label class="f" for="fMethod">提出方法<button type="button" class="hq" data-help="h-method" aria-label="提出方法のヘルプ" aria-expanded="false">?</button></label>
     <p class="help" id="h-method" hidden>「Google Classroomで提出」「紙媒体で提出」から選びます。メールなど別の方法は「その他」に入力してください。入力した方法は、次回から選択肢に追加されます。</p>
@@ -149,23 +161,19 @@ details .btn{margin-right:6px}
   <p class="help" id="h-list" hidden>期限の近い順に並びます。左の数字は期限までの残り日数で、2日以内はオレンジ、期限切れは赤で表示されます。課題をタップすると詳細が開き、完了・提出のチェック、編集、削除ができます。提出にチェックを入れて「課題を終了」を押すと、その課題は一覧から消えます。</p>
   <ul id="list"></ul>
 
-  <details>
-    <summary>Google連携の設定</summary>
-    <p>Google CloudのOAuthクライアントIDを入力すると、課題データをDriveの <code>kadai-progress.json</code> に保存できます。<button type="button" class="hq" data-help="h-cid" aria-label="Google連携の設定のヘルプ" aria-expanded="false">?</button></p>
-    <p class="help" id="h-cid" hidden>Google Cloudで作成した「OAuthクライアントID」を貼って「IDを保存」を押します。ファイルの CLIENT_ID に書いておけば、この入力は不要です。「ログアウト」を押すと、この端末のログイン情報が削除されます。</p>
-    <input type="text" id="cid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" aria-label="OAuthクライアントID">
-    <button class="btn" id="saveCid" type="button">IDを保存</button>
-    <button class="btn" id="logout" type="button">ログアウト</button>
-  </details>
+  <div class="hr foot">
+    <button class="btn" id="logout" type="button">ログアウト</button><button type="button" class="hq" data-help="h-logout" aria-label="ログアウトのヘルプ" aria-expanded="false">?</button>
+  </div>
+  <p class="help" id="h-logout" hidden>「ログアウト」を押すと、この端末に残っているGoogleのログイン情報を削除し、Driveとの同期を止めます。課題のデータは、Driveにもこの端末にも残ります。もう一度使うときは、「Googleでログイン」を押してください。</p>
 </main>
 <div id="toast" hidden><span id="toastMsg"></span><button type="button" id="undo">元に戻す</button></div>
 
 <script>
-// ★ クライアントIDをここに直接書くこともできます（画面下の設定欄から入力しても可）
-const CLIENT_ID = '702987742930-rav29vk7covj51m96cadqtqakquv054p.apps.googleusercontent.com';
+// ★ ここにOAuthクライアントIDを書き込んでください（例：'1234-abcd.apps.googleusercontent.com'）
+const CLIENT_ID = '';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const FILE_NAME = 'kadai-progress.json';
-const LS = 'kadai-state-v1', LS_CID = 'kadai-client-id', TK = 'kadai-token', SG = 'kadai-signed';
+const LS = 'kadai-state-v1', TK = 'kadai-token', SG = 'kadai-signed';
 const KINDS = [['課題','課題'],['レポート課題','レポート課題']];
 const METHODS = [['classroom','Google Classroomで提出'],['paper','紙媒体で提出']];
 const FMT = {scan:'書類をスキャン', form:'Googleフォーム', other:'その他'};
@@ -208,9 +216,9 @@ function todayStr(){ const t = new Date(); return `${t.getFullYear()}-${pad(t.ge
 /* ---------- 一覧 ---------- */
 function render(){
   const items = state.items.filter(i => !i.submitted).sort((a,b) => a.due.localeCompare(b.due));
-  const near = items.filter(i => { const n = daysLeft(i.due); return !i.subDone && (n === 0 || n === 1); });
+  const near = items.filter(i => { const n = daysLeft(i.due), d = notifyDays(i); return !i.subDone && d >= 0 && n >= 0 && n <= d; });
   $('alert').hidden = !near.length;
-  $('alert').textContent = near.length ? '期限が近い課題：' + near.map(i => `${title(i)}（${daysLeft(i.due) === 0 ? '今日' : '明日'}）`).join('、') : '';
+  $('alert').textContent = near.length ? '期限が近い課題：' + near.map(i => `${title(i)}（${rel(daysLeft(i.due))}）`).join('、') : '';
   const ul = $('list');
   if(!items.length){
     ul.innerHTML = '<li class="empty">未提出の課題はありません。<br>「＋ 課題を追加」から登録できます。</li>';
@@ -358,10 +366,10 @@ function openForm(it){
     $('fNum').value = it.num || 1;
     $('fDue').value = it.due;
     setCombo($('fMethod'),$('fMethodT'), it.method === 'classroom' ? METHODS[0][1] : it.method === 'paper' ? METHODS[1][1] : (it.methodText || ''), METHODS);
-    $('fFormat').value = fmtOf(it);
+    $('fFormat').value = fmtOf(it); $('fNotify').value = it.notify || 'auto';
     updatePreview();
   }else{
-    $('fDue').value = todayStr(); $('fFormat').value = 'scan'; updateNum();
+    $('fDue').value = todayStr(); $('fFormat').value = 'scan'; $('fNotify').value = 'auto'; updateNum();
   }
   toggleFmt(); updateDelBtn();
   $('form').hidden = false;
@@ -387,11 +395,11 @@ $('form').addEventListener('submit', e => {
   if(method === 'other') addUniq(state.methods, methodText);
   const data = {
     subject, kind, num: +$('fNum').value, due: $('fDue').value,
-    method, methodText, format: method === 'classroom' ? $('fFormat').value : null
+    method, methodText, format: method === 'classroom' ? $('fFormat').value : null, notify: $('fNotify').value
   };
   if(editingId){
     const it = state.items.find(x => x.id === editingId);
-    if(it){ if(it.due !== data.due) it.notified = false; Object.assign(it, data); }
+    if(it){ if(it.due !== data.due || it.kind !== data.kind || (it.notify || 'auto') !== data.notify) it.notified = false; Object.assign(it, data); }
   }else{
     state.items.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), done:false, scanned:false, submitted:false, notified:false, ...data});
   }
@@ -403,12 +411,14 @@ function notify(msg){
   if(!('Notification' in window) || Notification.permission !== 'granted') return false;
   try{ new Notification('課題の期限が近づいています', {body: msg}); return true; }catch(e){ return false; }
 }
+const notifyDays = i => i.notify === 'off' ? -1 : /^\d+$/.test(i.notify || '') ? +i.notify : (i.kind === 'レポート課題' ? 7 : 1);
+const rel = n => n === 0 ? '今日' : n === 1 ? '明日' : n + '日後';
 function checkDue(){
   let changed = false;
   state.items.forEach(i => {
     if(i.submitted || i.subDone || i.notified) return;
-    const n = daysLeft(i.due);
-    if(n >= 0 && n <= 1 && notify(`${title(i)}の期限は${n === 0 ? '今日' : '明日'}です（${fmtDue(i.due)}）`)){ i.notified = true; changed = true; }
+    const n = daysLeft(i.due), d = notifyDays(i);
+    if(d >= 0 && n >= 0 && n <= d && notify(`${title(i)}の期限は${rel(n)}です（${fmtDue(i.due)}）`)){ i.notified = true; changed = true; }
   });
   if(changed) save();
 }
@@ -424,7 +434,7 @@ setInterval(checkDue, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ render(); checkDue(); } });
 
 /* ---------- Google Drive 同期・ログイン維持 ---------- */
-const clientId = () => CLIENT_ID || localStorage.getItem(LS_CID) || '';
+const clientId = () => CLIENT_ID;
 function setSync(t){ $('sync').textContent = t; }
 function gotToken(t, sec){
   token = t;
@@ -457,14 +467,10 @@ function initAuth(){
   else if(localStorage.getItem(SG)){ setSync('ログイン期限が切れました。画面をタップすると自動で再ログインします。'); armSilent(); }
 }
 $('login').addEventListener('click', () => {
-  if(!clientId()){ setSync('先に下の「Google連携の設定」でクライアントIDを保存してください。'); document.querySelector('details').open = true; return; }
+  if(!clientId()){ setSync('index.htmlのCLIENT_IDにクライアントIDが書き込まれていません。'); return; }
   if(!tc) initAuth();
   if(!tc){ setSync('Googleのスクリプトを読み込み中です。少し待ってからもう一度押してください。'); return; }
   tc.requestAccessToken({prompt: localStorage.getItem(SG) ? '' : 'consent'});
-});
-$('saveCid').addEventListener('click', () => {
-  localStorage.setItem(LS_CID, $('cid').value.trim()); tc = null; initAuth();
-  setSync('クライアントIDを保存しました。「Googleでログイン」を押してください。');
 });
 $('logout').addEventListener('click', () => {
   if(token && window.google) google.accounts.oauth2.revoke(token, () => {});
@@ -513,9 +519,8 @@ async function push(){
 }
 
 /* ---------- 起動 ---------- */
-$('cid').value = localStorage.getItem(LS_CID) || '';
 render(); updateNotiBtn(); checkDue();
-setSync(clientId() ? 'ログインするとDriveと同期します。（未ログイン中はこの端末にのみ保存）' : 'Drive連携を使うには、下の設定でクライアントIDを入力してください。');
+setSync(clientId() ? 'ログインするとDriveと同期します。（未ログイン中はこの端末にのみ保存）' : 'Drive連携を使うには、index.htmlのCLIENT_IDにクライアントIDを書き込んでください。');
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initAuth()"></script>
 </body>
